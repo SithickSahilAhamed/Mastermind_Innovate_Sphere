@@ -25,12 +25,54 @@ export const navLinks = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
-  { label: "Projects", href: "/projects" },
+  { label: "Work", href: "/#selected-work" },
   { label: "Scholarship", href: "/scholarship" },
   { label: "Placement", href: "/placement" },
   { label: "Career", href: "/career" },
   { label: "Consultation", href: "/consultation" },
   { label: "Contact", href: "/contact" },
+];
+
+export type SelectedWorkItem = {
+  name: string;
+  category?: string;
+  description?: string;
+  tech: string[];
+  sourceUrl?: string;
+  liveUrl?: string;
+};
+
+export const featuredWork: SelectedWorkItem[] = [
+  {
+    name: "GamezToFly Academy",
+    category: "Sports and booking",
+    description:
+      "We built a badminton academy website with a Firebase booking service and a responsive admin dashboard.",
+    tech: ["JavaScript", "Firebase"],
+  },
+  {
+    name: "JafiERP",
+    category: "Business software",
+    description: "We built an ERP system for accounting, sales, and purchasing.",
+    tech: ["C#"],
+  },
+];
+
+export const compactWork: SelectedWorkItem[] = [
+  {
+    name: "MultiVendor",
+    description: "A multi-vendor storefront with vendor and admin interfaces.",
+    tech: ["JavaScript"],
+    sourceUrl: "https://github.com/SithickSahilAhamed/MultiVendor",
+  },
+  {
+    name: "Ruqaya Portfolio",
+    category: "Portfolio website",
+    description: "A portfolio site for leadership in circular economy and waste management.",
+    tech: ["TypeScript"],
+    sourceUrl: "https://github.com/SithickSahilAhamed/Ruqaya_Portfolio",
+    liveUrl: "https://www.ruqaya.org/",
+  },
 ];
 
 export const services = [
