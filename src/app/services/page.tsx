@@ -156,10 +156,10 @@ export default function ServicesPage() {
           <AnimatedSection>
             <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 text-center" style={{ background: "linear-gradient(135deg, #eef1fd, #f3f0ff)", border: "1px solid #c5cee0" }}>
               <div className="relative z-10">
-                <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ color: "#0d1321" }}>Ready to Get Started?</h2>
-                <p className="max-w-xl mx-auto mb-8" style={{ color: "#4a5568" }}>Tell us about your project and we&apos;ll get back to you within 24 hours.</p>
+                <h2 className="text-3xl sm:text-4xl font-bold mb-4 text-balance" style={{ color: "#0d1321" }}>Ready to start a project?</h2>
+                <p className="max-w-xl mx-auto mb-8" style={{ color: "#4a5568" }}>Tell us what you need. We reply within 24 hours.</p>
                 <Link href="/contact" className="btn-primary px-8 py-4">
-                  Request a Free Consultation <ArrowForward sx={{ fontSize: 20 }} />
+                  Start a project <ArrowForward sx={{ fontSize: 18 }} />
                 </Link>
               </div>
             </div>

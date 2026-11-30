@@ -12,7 +12,6 @@ import ArrowForward from "@mui/icons-material/ArrowForward";
 import OpenInNew from "@mui/icons-material/OpenInNew";
 import AccessTime from "@mui/icons-material/AccessTime";
 import CheckCircle from "@mui/icons-material/CheckCircle";
-import HourglassEmpty from "@mui/icons-material/HourglassEmpty";
 import LinkedInIcon from "@/components/LinkedInIcon";
 import { siteConfig, faqItems } from "@/data/site";
 
@@ -69,7 +68,6 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 }
 
 export default function ContactPage() {
-  const formRef = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -77,26 +75,44 @@ export default function ContactPage() {
     subject: "",
     message: "",
   });
-  const [status, setStatus] = useState<"idle" | "sending" | "success">("idle");
+  const [status, setStatus] = useState<"idle" | "success">("idle");
+  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "subject" | "message", string>>>({});
+  const [whatsappHref, setWhatsappHref] = useState("");
+
+  const validate = () => {
+    const next: Partial<Record<"name" | "email" | "subject" | "message", string>> = {};
+    if (!formData.name.trim()) next.name = "Enter your name.";
+    if (!formData.email.trim()) next.email = "Enter your email.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) next.email = "Enter a valid email address.";
+    if (!formData.subject) next.subject = "Choose a subject.";
+    if (!formData.message.trim()) next.message = "Tell us what you need.";
+    return next;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    const firstInvalid = (["name", "email", "subject", "message"] as const).find((field) => nextErrors[field]);
+    if (firstInvalid) {
+      setStatus("idle");
+      document.getElementById(`contact-${firstInvalid}`)?.focus();
+      return;
+    }
 
-    setStatus("sending");
-
-    const text =
-      `*New Contact Form Submission*%0A%0A` +
-      `*Name:* ${encodeURIComponent(formData.name)}%0A` +
-      `*Email:* ${encodeURIComponent(formData.email)}%0A` +
-      `*Phone:* ${encodeURIComponent(formData.phone || "Not provided")}%0A` +
-      `*Subject:* ${encodeURIComponent(formData.subject)}%0A%0A` +
-      `*Message:*%0A${encodeURIComponent(formData.message)}`;
-
-    window.open(`https://wa.me/917904019458?text=${text}`, "_blank");
-
+    const text = [
+      "New project enquiry",
+      `Name: ${formData.name.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      `Phone: ${formData.phone.trim() || "Not provided"}`,
+      `Subject: ${formData.subject}`,
+      "",
+      formData.message.trim(),
+    ].join("\n");
+    const href = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
+    setWhatsappHref(href);
+    window.open(href, "_blank", "noopener,noreferrer");
     setStatus("success");
-    setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
-    setTimeout(() => setStatus("idle"), 6000);
   };
 
   const whatsappUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(
@@ -124,12 +140,11 @@ export default function ContactPage() {
             >
               <Chat sx={{ fontSize: 14 }} /> Get in Touch
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight" style={{ color: "#0d1321" }}>
-              Let&apos;s Build Something{" "}
-              <span className="gradient-text">Together</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight text-balance" style={{ color: "#0d1321" }}>
+              Start a project
             </h1>
             <p className="text-xl max-w-xl mx-auto leading-relaxed" style={{ color: "#4a5568" }}>
-              Have a project in mind? Need guidance or support? We respond within 24 hours.
+              Tell us what you need. We open WhatsApp with your message so you can send it, and we reply within 24 hours.
             </p>
           </motion.div>
         </div>
@@ -180,89 +195,87 @@ export default function ContactPage() {
             {/* Form */}
             <AnimatedSection className="lg:col-span-3">
               <div className="glass-card p-8 rounded-2xl">
-                <h2 className="text-2xl font-bold mb-2" style={{ color: "#0d1321" }}>Send Us a Message</h2>
+                <h2 className="text-2xl font-bold mb-2" style={{ color: "#0d1321" }}>Tell us about the work</h2>
                 <p className="text-sm mb-6" style={{ color: "#4a5568" }}>
-                  Fill in the form and we&apos;ll get back to you within 24 hours.
+                  Required fields are marked. If something is missing, we keep what you typed and show the correction next to that field.
                 </p>
 
                 {status === "success" && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="mb-6 p-4 rounded-xl flex items-center gap-3"
-                    style={{ background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.3)" }}
-                  >
-                    <CheckCircle sx={{ fontSize: 20, color: "#059669", flexShrink: 0 }} />
-                    <p className="text-sm font-medium" style={{ color: "#065f46" }}>
-                      Message sent successfully! We&apos;ll reply to your email within 24 hours.
-                    </p>
-                  </motion.div>
+                  <div className="mb-6 p-4 rounded-xl" role="status" style={{ background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.3)" }}>
+                    <div className="flex items-start gap-3">
+                      <CheckCircle sx={{ fontSize: 20, color: "#059669", flexShrink: 0 }} />
+                      <p className="text-sm font-medium" style={{ color: "#065f46" }}>
+                        Your message is ready in WhatsApp. Send it there and we will reply within 24 hours. Your details stay in the form.
+                      </p>
+                    </div>
+                    {whatsappHref && (
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold" style={{ color: "#3b5bdb" }}>
+                        Open WhatsApp
+                      </a>
+                    )}
+                  </div>
                 )}
 
-                <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>
-                        Full Name *
-                      </label>
+                      <label className="field-label" htmlFor="contact-name">Full name</label>
                       <input
+                        id="contact-name"
                         type="text"
                         name="from_name"
-                        required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="Your full name"
-                        className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                        style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                        onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(59,91,219,0.08)"; }}
-                        onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; (e.target as HTMLElement).style.boxShadow = "none"; }}
+                        className={errors.name ? "field field-invalid" : "field"}
+                        aria-invalid={errors.name ? true : undefined}
+                        aria-describedby={errors.name ? "contact-name-error" : undefined}
+                        autoComplete="name"
                       />
+                      {errors.name && <p id="contact-name-error" className="field-error">{errors.name}</p>}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>
-                        Email *
-                      </label>
+                      <label className="field-label" htmlFor="contact-email">Email</label>
                       <input
+                        id="contact-email"
                         type="email"
                         name="from_email"
-                        required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="your@email.com"
-                        className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                        style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                        onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(59,91,219,0.08)"; }}
-                        onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; (e.target as HTMLElement).style.boxShadow = "none"; }}
+                        placeholder="you@email.com"
+                        className={errors.email ? "field field-invalid" : "field"}
+                        aria-invalid={errors.email ? true : undefined}
+                        aria-describedby={errors.email ? "contact-email-error" : undefined}
+                        autoComplete="email"
                       />
+                      {errors.email && <p id="contact-email-error" className="field-error">{errors.email}</p>}
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Phone</label>
+                      <label className="field-label" htmlFor="contact-phone">Phone <span style={{ color: "#8a95a8", fontWeight: 500 }}>(optional)</span></label>
                       <input
+                        id="contact-phone"
                         type="tel"
                         name="phone"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         placeholder="+91 00000 00000"
-                        className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                        style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                        onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; }}
-                        onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; }}
+                        className="field"
+                        autoComplete="tel"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>
-                        Subject *
-                      </label>
+                      <label className="field-label" htmlFor="contact-subject">Subject</label>
                       <select
+                        id="contact-subject"
                         name="subject"
-                        required
                         value={formData.subject}
                         onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                        style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
+                        className={errors.subject ? "field field-invalid" : "field"}
+                        aria-invalid={errors.subject ? true : undefined}
+                        aria-describedby={errors.subject ? "contact-subject-error" : undefined}
                       >
                         <option value="">Select a subject</option>
                         <option value="Website Development">Website Development</option>
@@ -273,37 +286,31 @@ export default function ContactPage() {
                         <option value="Consultation">Consultation</option>
                         <option value="Other">Other</option>
                       </select>
+                      {errors.subject && <p id="contact-subject-error" className="field-error">{errors.subject}</p>}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>
-                      Message *
-                    </label>
+                    <label className="field-label" htmlFor="contact-message">Message</label>
                     <textarea
+                      id="contact-message"
                       name="message"
-                      required
                       rows={5}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Tell us about your project, requirement, or query..."
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm resize-none"
-                      style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                      onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(59,91,219,0.08)"; }}
-                      onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; (e.target as HTMLElement).style.boxShadow = "none"; }}
+                      placeholder="What should we build or help with?"
+                      className={errors.message ? "field field-invalid resize-y" : "field resize-y"}
+                      aria-invalid={errors.message ? true : undefined}
+                      aria-describedby={errors.message ? "contact-message-error" : undefined}
                     />
+                    {errors.message && <p id="contact-message-error" className="field-error">{errors.message}</p>}
                   </div>
 
                   <button
                     type="submit"
-                    disabled={status === "sending"}
-                    className="btn-primary w-full justify-center py-4 text-base disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="btn-primary w-full justify-center py-4 text-base"
                   >
-                    {status === "sending" ? (
-                      <><HourglassEmpty sx={{ fontSize: 16 }} className="animate-spin" /> Sending...</>
-                    ) : (
-                      <><Send sx={{ fontSize: 16 }} /> Send Message</>
-                    )}
+                    <Send sx={{ fontSize: 16 }} /> Continue in WhatsApp
                   </button>
                 </form>
               </div>

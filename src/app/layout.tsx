@@ -39,8 +39,11 @@ export default function RootLayout({
         className="min-h-screen bg-white text-[#0d1321] antialiased"
         style={{ fontFamily: "var(--font-inter), system-ui, -apple-system, sans-serif" }}
       >
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <Navbar />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer />
         <WhatsAppButton />
       </body>

@@ -58,6 +58,7 @@ export default function CareerPage() {
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "email" | "phone" | "position" | "resume", string>>>({});
 
   const scrollToForm = (position?: string) => {
     if (position) setFormData((prev) => ({ ...prev, position }));
@@ -69,28 +70,36 @@ export default function CareerPage() {
     if (!file) return;
 
     if (!/\.(pdf|doc|docx)$/i.test(file.name)) {
-      setStatus("error");
-      setErrorMsg("Please upload a PDF, DOC, or DOCX file.");
+      setFieldErrors((prev) => ({ ...prev, resume: "Upload a PDF, DOC, or DOCX file." }));
       e.target.value = "";
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setStatus("error");
-      setErrorMsg("File size must be under 5MB.");
+      setFieldErrors((prev) => ({ ...prev, resume: "File size must be under 5MB." }));
       e.target.value = "";
       return;
     }
 
-    setStatus("idle");
-    setErrorMsg("");
+    setFieldErrors((prev) => ({ ...prev, resume: undefined }));
     setResumeFile(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resumeFile) {
-      setStatus("error");
-      setErrorMsg("Please attach your resume before submitting.");
+    const fileToUpload = resumeFile;
+    const nextErrors: Partial<Record<"name" | "email" | "phone" | "position" | "resume", string>> = {};
+    if (!formData.name.trim()) nextErrors.name = "Enter your name.";
+    if (!formData.email.trim()) nextErrors.email = "Enter your email.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) nextErrors.email = "Enter a valid email address.";
+    if (!formData.phone.trim()) nextErrors.phone = "Enter a phone number.";
+    if (!formData.position) nextErrors.position = "Choose a position.";
+    if (!fileToUpload) nextErrors.resume = "Attach your resume.";
+    setFieldErrors(nextErrors);
+    const firstInvalid = (["name", "email", "phone", "position", "resume"] as const).find((field) => nextErrors[field]);
+    if (!fileToUpload || firstInvalid) {
+      setStatus("idle");
+      setErrorMsg("");
+      document.getElementById(`career-${firstInvalid ?? "resume"}`)?.focus();
       return;
     }
 
@@ -98,7 +107,7 @@ export default function CareerPage() {
     setErrorMsg("");
 
     try {
-      const resumeUrl = await uploadResume(resumeFile);
+      const resumeUrl = await uploadResume(fileToUpload);
       const appRef = doc(collection(db, "careerApplications"));
       await setDoc(appRef, {
         name: formData.name,
@@ -107,7 +116,7 @@ export default function CareerPage() {
         position: formData.position,
         portfolio: formData.portfolio,
         message: formData.message,
-        resumeFileName: resumeFile.name,
+        resumeFileName: fileToUpload.name,
         resumeUrl,
         status: "new",
         createdAt: serverTimestamp(),
@@ -257,61 +266,65 @@ export default function CareerPage() {
                 </motion.div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Full Name *</label>
+                    <label className="field-label" htmlFor="career-name">Full name</label>
                     <input
+                      id="career-name"
                       type="text"
-                      required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="Your full name"
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                      style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                      onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(59,91,219,0.08)"; }}
-                      onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; (e.target as HTMLElement).style.boxShadow = "none"; }}
+                      className={fieldErrors.name ? "field field-invalid" : "field"}
+                      aria-invalid={fieldErrors.name ? true : undefined}
+                      aria-describedby={fieldErrors.name ? "career-name-error" : undefined}
+                      autoComplete="name"
                     />
+                    {fieldErrors.name && <p id="career-name-error" className="field-error">{fieldErrors.name}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Email *</label>
+                    <label className="field-label" htmlFor="career-email">Email</label>
                     <input
+                      id="career-email"
                       type="email"
-                      required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="your@email.com"
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                      style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                      onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(59,91,219,0.08)"; }}
-                      onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; (e.target as HTMLElement).style.boxShadow = "none"; }}
+                      placeholder="you@email.com"
+                      className={fieldErrors.email ? "field field-invalid" : "field"}
+                      aria-invalid={fieldErrors.email ? true : undefined}
+                      aria-describedby={fieldErrors.email ? "career-email-error" : undefined}
+                      autoComplete="email"
                     />
+                    {fieldErrors.email && <p id="career-email-error" className="field-error">{fieldErrors.email}</p>}
                   </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Phone *</label>
+                    <label className="field-label" htmlFor="career-phone">Phone</label>
                     <input
+                      id="career-phone"
                       type="tel"
-                      required
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 00000 00000"
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                      style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                      onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; }}
-                      onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; }}
+                      className={fieldErrors.phone ? "field field-invalid" : "field"}
+                      aria-invalid={fieldErrors.phone ? true : undefined}
+                      aria-describedby={fieldErrors.phone ? "career-phone-error" : undefined}
+                      autoComplete="tel"
                     />
+                    {fieldErrors.phone && <p id="career-phone-error" className="field-error">{fieldErrors.phone}</p>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Position *</label>
+                    <label className="field-label" htmlFor="career-position">Position</label>
                     <select
-                      required
+                      id="career-position"
                       value={formData.position}
                       onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                      style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
+                      className={fieldErrors.position ? "field field-invalid" : "field"}
+                      aria-invalid={fieldErrors.position ? true : undefined}
+                      aria-describedby={fieldErrors.position ? "career-position-error" : undefined}
                     >
                       <option value="">Select a position</option>
                       {careers.map((role) => (
@@ -319,48 +332,49 @@ export default function CareerPage() {
                       ))}
                       <option value="Other">Other / Not Listed</option>
                     </select>
+                    {fieldErrors.position && <p id="career-position-error" className="field-error">{fieldErrors.position}</p>}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Portfolio / LinkedIn (optional)</label>
+                  <label className="field-label" htmlFor="career-portfolio">Portfolio or LinkedIn <span style={{ color: "#8a95a8", fontWeight: 500 }}>(optional)</span></label>
                   <input
+                    id="career-portfolio"
                     type="url"
                     value={formData.portfolio}
                     onChange={(e) => setFormData({ ...formData, portfolio: e.target.value })}
-                    placeholder="https://..."
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm"
-                    style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                    onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; }}
-                    onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; }}
+                    placeholder="https://"
+                    className="field"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Why should we pick you? (optional)</label>
+                  <label className="field-label" htmlFor="career-note">Why should we pick you? <span style={{ color: "#8a95a8", fontWeight: 500 }}>(optional)</span></label>
                   <textarea
+                    id="career-note"
                     rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="A short note about yourself, your skills, or availability..."
-                    className="w-full px-4 py-3 rounded-xl outline-none transition-all text-sm resize-none"
-                    style={{ background: "#f8f9fc", border: "1px solid #e4e8f0", color: "#0d1321" }}
-                    onFocus={(e) => { (e.target as HTMLElement).style.borderColor = "#3b5bdb"; (e.target as HTMLElement).style.boxShadow = "0 0 0 3px rgba(59,91,219,0.08)"; }}
-                    onBlur={(e) => { (e.target as HTMLElement).style.borderColor = "#e4e8f0"; (e.target as HTMLElement).style.boxShadow = "none"; }}
+                    placeholder="A short note about your skills or availability"
+                    className="field resize-y"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: "#374151" }}>Resume *</label>
+                  <p className="field-label" id="career-resume-label">Resume</p>
                   {!resumeFile ? (
                     <label
-                      className="flex flex-col items-center justify-center gap-2 px-4 py-8 rounded-xl cursor-pointer transition-all text-center"
-                      style={{ background: "#f8f9fc", border: "1.5px dashed #c5cee0" }}
+                      htmlFor="career-resume"
+                      className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl px-4 py-8 text-center"
+                      style={{
+                        background: fieldErrors.resume ? "#fff8f7" : "#f8f9fc",
+                        border: fieldErrors.resume ? "1.5px dashed #b42318" : "1.5px dashed #c5cee0",
+                      }}
                     >
                       <CloudUpload sx={{ fontSize: 28, color: "#3b5bdb" }} />
-                      <span className="text-sm font-medium" style={{ color: "#0d1321" }}>Click to upload your resume</span>
-                      <span className="text-xs" style={{ color: "#8a95a8" }}>PDF, DOC, or DOCX — max 5MB</span>
-                      <input ref={fileInputRef} type="file" accept=".pdf,.doc,.docx" onChange={handleFileChange} className="hidden" />
+                      <span className="text-sm font-medium" style={{ color: "#0d1321" }}>Upload your resume</span>
+                      <span className="text-xs" style={{ color: "#8a95a8" }}>PDF, DOC, or DOCX, up to 5MB</span>
+                      <input id="career-resume" ref={fileInputRef} type="file" accept=".pdf,.doc,.docx" onChange={handleFileChange} className="sr-only" aria-describedby={fieldErrors.resume ? "career-resume-error" : undefined} />
                     </label>
                   ) : (
                     <div className="flex items-center gap-3 px-4 py-3 rounded-xl" style={{ background: "#f8f9fc", border: "1px solid #e4e8f0" }}>
@@ -378,6 +392,7 @@ export default function CareerPage() {
                       </button>
                     </div>
                   )}
+                  {fieldErrors.resume && <p id="career-resume-error" className="field-error">{fieldErrors.resume}</p>}
                 </div>
 
                 <button

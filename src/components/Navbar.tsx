@@ -11,15 +11,32 @@ import { navLinks } from "@/data/site";
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [hash, setHash] = useState("");
   const pathname = usePathname();
+  const menuLinks = navLinks.filter((link) => link.href !== "/");
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => { setIsMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const syncHash = () => setHash(window.location.hash);
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [pathname]);
+
+  const isActive = (href: string) => {
+    if (href === "/#selected-work") return pathname === "/" && hash === "#selected-work";
+    return pathname === href;
+  };
 
   return (
     <motion.nav
@@ -34,124 +51,99 @@ export default function Navbar() {
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between h-16 gap-4">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 rounded-lg">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
-              alt="Mastermind InnovateSphere logo"
+              alt=""
               className="w-9 h-9 rounded-lg object-cover"
               style={{ boxShadow: "0 2px 8px rgba(59,91,219,0.3)" }}
             />
-            <div>
-              <span className="font-bold text-sm block leading-tight" style={{ color: "#0d1321", letterSpacing: "-0.02em" }}>
-                Mastermind
-              </span>
+            <span className="font-bold text-sm leading-tight" style={{ color: "#0d1321", letterSpacing: "-0.02em" }}>
+              Mastermind
               <span
-                className="font-bold text-xs block leading-tight"
+                className="block text-xs"
                 style={{
                   background: "linear-gradient(135deg, #3b5bdb, #7048e8)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
-                  letterSpacing: "-0.01em",
                 }}
               >
                 InnovateSphere
               </span>
-            </div>
+            </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-0.5">
-            {navLinks.slice(0, 8).map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-150"
-                style={{
-                  color: pathname === link.href ? "#3b5bdb" : "#4a5568",
-                  background: pathname === link.href ? "#eef1fd" : "transparent",
-                  letterSpacing: "-0.01em",
-                }}
-                onMouseEnter={(e) => {
-                  if (pathname !== link.href) {
-                    (e.currentTarget as HTMLElement).style.color = "#0d1321";
-                    (e.currentTarget as HTMLElement).style.background = "#f1f3f8";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (pathname !== link.href) {
-                    (e.currentTarget as HTMLElement).style.color = "#4a5568";
-                    (e.currentTarget as HTMLElement).style.background = "transparent";
-                  }
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <div className="hidden xl:flex items-center gap-0.5">
+            {menuLinks.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    active ? "bg-[#eef1fd] text-[#3b5bdb]" : "text-[#4a5568] hover:bg-[#f1f3f8] hover:text-[#0d1321]"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
-          {/* CTAs */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/contact"
-              className="text-sm font-medium transition-colors"
-              style={{ color: "#4a5568", letterSpacing: "-0.01em" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = "#3b5bdb"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "#4a5568"; }}
-            >
-              Book a Demo
-            </Link>
-            <Link href="/contact" className="btn-primary text-sm py-2 px-5">
-              Get Started
+          <div className="hidden xl:flex items-center">
+            <Link href="/contact" className="btn-primary text-sm py-2 px-4">
+              Start a project
             </Link>
           </div>
 
-          {/* Mobile toggle */}
           <button
-            onClick={() => setIsMobileOpen(!isMobileOpen)}
-            className="lg:hidden p-2 rounded-lg transition-colors"
-            style={{ color: "#4a5568" }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "#f1f3f8"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
+            type="button"
+            onClick={() => setIsMobileOpen((open) => !open)}
+            className="xl:hidden inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[#4a5568] hover:bg-[#f1f3f8]"
+            aria-expanded={isMobileOpen}
+            aria-controls="mobile-nav"
+            aria-label={isMobileOpen ? "Close menu" : "Open menu"}
           >
             {isMobileOpen ? <Close sx={{ fontSize: 20 }} /> : <MenuIcon sx={{ fontSize: 20 }} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isMobileOpen && (
           <motion.div
+            id="mobile-nav"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="lg:hidden overflow-hidden"
+            className="xl:hidden overflow-hidden"
             style={{ background: "#ffffff", borderTop: "1px solid #e4e8f0" }}
           >
             <div className="px-4 py-4 space-y-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="block px-4 py-3 rounded-lg text-sm font-medium transition-all duration-150"
-                  style={{
-                    color: pathname === link.href ? "#3b5bdb" : "#4a5568",
-                    background: pathname === link.href ? "#eef1fd" : "transparent",
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  {link.label}
+              {menuLinks.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`block min-h-11 px-4 py-3 rounded-lg text-sm font-medium ${
+                      active ? "bg-[#eef1fd] text-[#3b5bdb]" : "text-[#4a5568]"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+              <div className="pt-3">
+                <Link href="/contact" className="btn-primary w-full justify-center text-sm">
+                  Start a project
                 </Link>
-              ))}
-              <div className="pt-3 flex flex-col gap-2">
-                <Link href="/contact" className="btn-outline w-full justify-center text-sm">Book a Demo</Link>
-                <Link href="/contact" className="btn-primary w-full justify-center text-sm">Get Started</Link>
               </div>
             </div>
           </motion.div>

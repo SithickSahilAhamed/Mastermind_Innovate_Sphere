@@ -31,6 +31,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  :focus-visible {
+    outline: 2px solid #3b5bdb;
+    outline-offset: 3px;
+  }
+
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: #f1f3f8; }
   ::-webkit-scrollbar-thumb {
@@ -98,6 +103,11 @@
     background: #2f4ac7;
     box-shadow: 0 4px 18px rgba(59, 91, 219, 0.4);
     transform: translateY(-1px);
+  }
+
+  .btn-primary:disabled {
+    transform: none;
+    cursor: not-allowed;
   }
 
   /* Outline button */
@@ -183,6 +193,94 @@
   .divider-gradient {
     height: 1px;
     background: linear-gradient(90deg, transparent, #e4e8f0, transparent);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 80;
+    border-radius: 0.5rem;
+    background: #0d1321;
+    color: #ffffff;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #0d1321;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid #d5dce8;
+    background: #f8f9fc;
+    color: #0d1321;
+    padding: 0.8rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .field::placeholder {
+    color: #8a95a8;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: #3b5bdb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.18);
+  }
+
+  .field-invalid {
+    border-color: #b42318;
+    background: #fff8f7;
+  }
+
+  .field-invalid:focus {
+    border-color: #b42318;
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.16);
+  }
+
+  .field-error {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #b42318;
+  }
+
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid #d5dce8;
+    background: #ffffff;
+    color: #0d1321;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .work-link:hover {
+    border-color: #3b5bdb;
+    color: #3b5bdb;
+    background: #f0f3fd;
   }
 }
 

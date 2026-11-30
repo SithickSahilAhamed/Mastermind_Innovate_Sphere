@@ -108,22 +108,12 @@ export default function ProjectsPage() {
               <span className="gradient-text">Speaks for Itself</span>
             </h1>
             <p className="text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: "#4a5568" }}>
-              7 real projects across 6+ industries — from auditing firms and educational institutions
-              to fashion e-commerce and devotional platforms.
+              Public websites we have shipped. Software and booking systems are in{" "}
+              <Link href="/#selected-work" className="font-semibold" style={{ color: "#3b5bdb" }}>
+                Selected Client Work
+              </Link>
+              .
             </p>
-
-            <div className="flex flex-wrap gap-6 justify-center mt-10">
-              {[
-                { value: "7", label: "Real Projects" },
-                { value: "6+", label: "Industries" },
-                { value: "100%", label: "Client Satisfaction" },
-              ].map((s) => (
-                <div key={s.label} className="text-center">
-                  <div className="text-3xl font-bold gradient-text">{s.value}</div>
-                  <div className="text-sm" style={{ color: "#4a5568" }}>{s.label}</div>
-                </div>
-              ))}
-            </div>
           </motion.div>
         </div>
       </section>
@@ -135,8 +125,10 @@ export default function ProjectsPage() {
             {categories.map((cat) => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={activeCategory === cat}
                 onClick={() => setActiveCategory(cat)}
-                className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200"
+                className="min-h-11 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200"
                 style={
                   activeCategory === cat
                     ? { background: "#3b5bdb", color: "white", boxShadow: "0 2px 8px rgba(59,91,219,0.3)" }
